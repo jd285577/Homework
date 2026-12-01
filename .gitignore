@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+token.mjs
+urls.mjs
+.vscode/
+*.log
+coverage/
+.DS_Store
+.github/

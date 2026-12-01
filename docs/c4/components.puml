@@ -1,0 +1,56 @@
+@startuml components
+!include <C4/C4_Component>
+
+LAYOUT_WITH_LEGEND()
+
+Container_Boundary(presentation, "Presentation") {
+    Component(app, "Hono App", "app.js", "Health-check route and application route registration")
+    Component(telegramRoute, "Telegram Route", "telegram.js", "Registers the Telegram webhook route")
+    Component(webhookHandler, "Webhook Handler", "telegram-webhook-handler.js", "Validates secret token and extracts Telegram messages")
+    Component(commandRouter, "Command Router", "command-router.js", "Selects a handler for a Telegram command")
+    Component(startCommand, "Start Command", "start-command.js", "Handles /start")
+    Component(weatherCommand, "Weather Command", "weather-command.js", "Handles /weather")
+    Component(convertCommand, "Convert Command", "convert-command.js", "Handles /convert")
+    Component(unknownCommand, "Unknown Command", "unknown-command.js", "Handles unsupported commands")
+    Component(commandRegistry, "Command Registry", "command-registry.js", "Stores command names, descriptions, and handlers in one place")
+}
+
+Container_Boundary(application, "Application") {
+    Component(findWeather, "Find Weather Use Case", "find-weather-use-case.js", "Requests weather data and formats a report")
+    Component(convertCurrency, "Convert Currency Use Case", "convert-currency-use-case.js", "Validates amount and currency and formats conversion")
+}
+
+Container_Boundary(adapters, "Adapters") {
+    Component(telegramApi, "Telegram API Adapter", "telegram-api.js", "Sends messages and configures Telegram")
+    Component(weatherApi, "Weather API Adapter", "weather-api.js", "Calls WeatherAPI.com")
+    Component(currencyApi, "Currency API Adapter", "currency-api.js", "Calls Frankfurter API")
+}
+
+System_Ext(telegram, "Telegram Bot API", "Telegram platform")
+System_Ext(weather, "WeatherAPI.com", "Weather provider")
+System_Ext(currency, "Frankfurter API", "Currency provider")
+
+Rel(app, telegramRoute, "Registers")
+Rel(telegramRoute, webhookHandler, "Forwards webhook requests")
+Rel(webhookHandler, commandRouter, "Routes update")
+Rel(commandRouter, startCommand, "Routes /start")
+Rel(commandRouter, weatherCommand, "Routes /weather")
+Rel(commandRouter, convertCommand, "Routes /convert")
+Rel(commandRouter, unknownCommand, "Routes unknown commands")
+Rel(weatherCommand, findWeather, "Executes")
+Rel(convertCommand, convertCurrency, "Executes")
+Rel(findWeather, weatherApi, "Requests weather")
+Rel(convertCurrency, currencyApi, "Requests exchange rate")
+Rel(startCommand, telegramApi, "Sends response")
+Rel(weatherCommand, telegramApi, "Sends response")
+Rel(convertCommand, telegramApi, "Sends response")
+Rel(unknownCommand, telegramApi, "Sends response")
+Rel(telegramApi, telegram, "HTTPS")
+Rel(weatherApi, weather, "HTTPS/JSON")
+Rel(currencyApi, currency, "HTTPS/JSON")
+Rel(commandRouter, commandRegistry, "Reads handlers from")
+Rel(commandRegistry, startCommand, "Stores handler for /start")
+Rel(commandRegistry, weatherCommand, "Stores handler for /weather")
+Rel(commandRegistry, convertCommand, "Stores handler for /convert")
+
+@enduml

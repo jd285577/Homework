@@ -1,0 +1,18 @@
+@startuml system-context
+!include <C4/C4_Context>
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Uses Telegram commands to get weather and currency conversion information")
+System(bot, "Telegram Weather and Currency Bot", "Receives Telegram updates and provides weather forecasts and USD currency conversions")
+System_Ext(telegram, "Telegram Bot API", "Delivers user updates and accepts bot messages")
+System_Ext(weatherApi, "WeatherAPI.com", "Provides current weather data")
+System_Ext(currencyApi, "Frankfurter API", "Provides currency exchange rates")
+
+Rel(user, telegram, "Sends commands", "Telegram")
+Rel(telegram, bot, "Sends webhook updates", "HTTPS")
+Rel(bot, telegram, "Sends responses and configures webhook", "HTTPS")
+Rel(bot, weatherApi, "Requests weather for a city", "HTTPS/JSON")
+Rel(bot, currencyApi, "Requests currency exchange rates", "HTTPS/JSON")
+
+@enduml

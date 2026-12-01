@@ -1,0 +1,30 @@
+@startuml containers
+!include <C4/C4_Container>
+
+LAYOUT_WITH_LEGEND()
+
+Person(user, "Telegram User", "Uses /start, /weather and /convert commands")
+
+System_Boundary(botSystem, "Telegram Weather and Currency Bot") {
+    Container(honoApp, "Hono Web Application", "JavaScript, Hono", "Receives Telegram webhooks and exposes a health-check endpoint")
+    Container(nodeServer, "Node.js Server", "JavaScript, @hono/node-server", "Runs the Hono application on a local HTTP port")
+    Container(commandLayer, "Command Handlers", "JavaScript", "Routes Telegram commands and prepares user-facing responses")
+    Container(useCases, "Application Use Cases", "JavaScript", "Validates input and coordinates weather and currency operations")
+    Container(adapters, "External API Adapters", "JavaScript", "Calls Telegram, WeatherAPI.com and Frankfurter APIs")
+}
+
+System_Ext(telegram, "Telegram Bot API", "Telegram messaging platform")
+System_Ext(weatherApi, "WeatherAPI.com", "Weather data provider")
+System_Ext(currencyApi, "Frankfurter API", "Exchange-rate provider")
+
+Rel(user, telegram, "Sends commands")
+Rel(telegram, nodeServer, "POST /telegram/webhook", "HTTPS")
+Rel(nodeServer, honoApp, "Dispatches HTTP requests")
+Rel(honoApp, commandLayer, "Routes Telegram updates")
+Rel(commandLayer, useCases, "Executes application operations")
+Rel(useCases, adapters, "Requests external data")
+Rel(adapters, telegram, "Sends messages and configures webhook", "HTTPS")
+Rel(adapters, weatherApi, "Requests current weather", "HTTPS")
+Rel(adapters, currencyApi, "Requests exchange rates", "HTTPS")
+
+@enduml

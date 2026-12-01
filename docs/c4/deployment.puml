@@ -1,0 +1,34 @@
+@startuml deployment
+!include <C4/C4_Deployment>
+
+LAYOUT_WITH_LEGEND()
+
+Deployment_Node(developerMachine, "Developer Machine", "Windows") {
+    Deployment_Node(nodeRuntime, "Node.js Runtime", "Node.js") {
+        Container(botProcess, "Telegram Bot Process", "JavaScript, Hono", "Runs the HTTP application and command handling logic")
+    }
+
+    Deployment_Node(tunnelProcess, "Cloudflare Tunnel", "cloudflared") {
+        Container(tunnel, "HTTPS Tunnel", "Cloudflare Tunnel", "Exposes local port 3000 through a public HTTPS URL")
+    }
+}
+
+Deployment_Node(telegramCloud, "Telegram Cloud", "Managed Service") {
+    System_Ext(telegramApi, "Telegram Bot API", "Receives updates and bot responses")
+}
+
+Deployment_Node(weatherCloud, "WeatherAPI.com Cloud", "Managed Service") {
+    System_Ext(weatherApi, "Weather API", "Returns current weather data")
+}
+
+Deployment_Node(currencyCloud, "Frankfurter Cloud", "Managed Service") {
+    System_Ext(currencyApi, "Frankfurter API", "Returns exchange-rate data")
+}
+
+Rel(tunnel, botProcess, "Forwards HTTPS traffic", "HTTP, localhost:3000")
+Rel(telegramApi, tunnel, "POST /telegram/webhook", "HTTPS")
+Rel(botProcess, telegramApi, "Sends messages and sets webhook", "HTTPS")
+Rel(botProcess, weatherApi, "GET current weather", "HTTPS")
+Rel(botProcess, currencyApi, "GET latest exchange rates", "HTTPS")
+
+@enduml
