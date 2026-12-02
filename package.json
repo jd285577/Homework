@@ -1,0 +1,14 @@
+{
+  "name": "07-hono-bot-with-layers",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.mjs",
+  "scripts": {
+    "start": "node --watch src/index.mjs",
+    "tunnel": "cloudflared tunnel --url http://localhost:3002"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.22"
+  }
+}
