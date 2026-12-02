@@ -1,0 +1,20 @@
+@startuml UC_StartBot
+title Сценарий — начало работы с ботом
+
+actor "Пользователь" as user
+participant "Система" as system
+
+== Запуск бота ==
+
+user -> system : Отправляет команду /start
+activate system
+
+alt Имя пользователя указано в профиле
+    system --> user : «👋 Привет, Аня! Я умею конвертировать валюты и показывать погоду.\nПопробуй, например:\n/convert 100 USD EUR\n/weather Минск»
+else Имя пользователя отсутствует
+    system --> user : «👋 Привет! Я умею конвертировать валюты и показывать погоду.\nПопробуй, например:\n/convert 100 USD EUR\n/weather Минск»
+end
+
+deactivate system
+
+@enduml
