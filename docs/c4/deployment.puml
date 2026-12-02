@@ -1,0 +1,28 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+
+Deployment_Node(local, "Локальный компьютер", "Windows") {
+  Deployment_Node(node, "Node.js Runtime", "Node.js") {
+    Container(hono, "Hono-приложение", "JavaScript ES Modules", "HTTP-сервер и Telegram webhook")
+  }
+
+  Deployment_Node(tunnelClient, "Cloudflare CLI", "cloudflared") {
+    Container(tunnel, "Cloudflare Tunnel", "HTTPS tunnel", "Переадресует публичный HTTPS-трафик на localhost:3002")
+  }
+
+  Container(port, "TCP-порт 3002", "HTTP", "Локальный порт приложения")
+}
+
+Deployment_Node(cloudflareCloud, "Cloudflare Cloud", "External service") {
+  Container(publicEndpoint, "Публичный HTTPS endpoint", "HTTPS", "Принимает запросы Telegram")
+}
+
+System_Ext(telegram, "Telegram Bot API", "Внешний облачный сервис Telegram")
+
+Rel(telegram, publicEndpoint, "POST /telegram/webhook", "HTTPS")
+Rel(publicEndpoint, tunnel, "Прямой или туннельный маршрут", "HTTPS")
+Rel(tunnel, port, "Пробрасывает запрос", "HTTP")
+Rel(port, hono, "Передает запрос")
+Rel(hono, telegram, "Отправляет ответы и устанавливает webhook", "HTTPS JSON")
+
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(user, "Telegram-пользователь", "Отправляет сообщения боту")
+System(bot, "Telegram Echo Bot", "Принимает Telegram update и отвечает на сообщения")
+System_Ext(telegram, "Telegram Bot API", "Доставка сообщений и webhook-событий")
+System_Ext(cloudflare, "Cloudflare Tunnel", "Публичный HTTPS-туннель к локальному серверу")
+
+Rel(user, telegram, "Отправляет сообщение", "Telegram")
+Rel(telegram, cloudflare, "Передаёт update через webhook", "HTTPS POST")
+Rel(cloudflare, bot, "Пробрасывает HTTP-запрос", "HTTP")
+Rel(bot, telegram, "Отправляет ответ и устанавливает webhook", "Telegram Bot API")
+
+@enduml
