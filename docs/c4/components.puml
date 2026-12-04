@@ -1,38 +1,60 @@
 @startuml components
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+!RELATIVE_INCLUDE = 1
+!include C4-PlantUML/C4_Component.puml
 
 System_Ext(telegram, "Telegram Bot API", "Внешний Telegram-сервис")
+System_Ext(frankfurter, "Frankfurter API", "Внешний сервис курсов")
+System_Ext(weatherapi, "WeatherAPI.com", "Внешний сервис погоды")
 
-System_Boundary(project, "07-hono-bot-with-layers") {
+System_Boundary(project, "Telegram Utility Bot") {
   Container_Boundary(entryBoundary, "Точка входа") {
-    Component(entry, "index.mjs", "JavaScript ES Module", "Запускает Hono-сервер на порту 3002 и регистрирует webhook")
+    Component(entry, "index.mjs", "JavaScript ES Module", "Запускает Hono-сервер и регистрирует webhook")
   }
 
   Container_Boundary(presentationBoundary, "Presentation") {
-    Component(httpApp, "httpApp", "Hono", "Создаёт приложение и подключает маршруты webhook")
-    Component(webhookRoutes, "telegramWebhookRoutes", "Hono Router", "Проверяет X-Telegram-Bot-Api-Secret-Token и обрабатывает POST /telegram/webhook")
+    Component(httpApp, "httpApp", "Hono", "Создаёт приложение и подключает webhook-маршрут")
+    Component(webhookRoutes, "telegramWebhookRoutes", "Hono Router", "Проверяет секрет Telegram и обрабатывает POST-запрос")
+    Component(commandRouter, "commandRouter", "Маршрутизатор", "Определяет /start, /convert, /weather или ответ по умолчанию")
   }
 
   Container_Boundary(applicationBoundary, "Application") {
-    Component(echoUseCase, "echoMessageUseCase", "Use Case", "Передаёт chatId и текст в клиент Telegram API")
+    Component(startUseCase, "startBotUseCase", "Use Case", "Формирует приветствие с именем и примерами команд")
+    Component(convertUseCase, "convertCurrencyUseCase", "Use Case", "Проверяет параметры и формирует ответ конвертации")
+    Component(weatherUseCase, "checkWeatherUseCase", "Use Case", "Проверяет город и формирует ответ о погоде")
+    Component(defaultUseCase, "requestHelpUseCase", "Use Case", "Предлагает /convert и /weather без эхо-ответа")
   }
 
   Container_Boundary(adapterBoundary, "Adapters") {
-    Component(apiClient, "telegramApiBotClient", "Fetch-клиент", "Выполняет setWebhook, getUpdates и sendMessage")
+    Component(apiClient, "telegramApiBotClient", "Fetch-клиент", "Выполняет setWebhook и sendMessage")
+    Component(currencyClient, "frankfurterApiClient", "Fetch-клиент", "Получает курс одной валюты относительно другой")
+    Component(weatherClient, "weatherApiClient", "Fetch-клиент", "Получает текущую погоду по названию города")
   }
 
-  Container_Boundary(configBoundary, "Конфигурация workspace") {
-    Component(tokenFile, "../../token.mjs", "JavaScript ES Module", "Экспортирует TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
+  Container_Boundary(configBoundary, "Конфигурация secrets") {
+    Component(tokenFile, "../../token.mjs", "JavaScript ES Module", "Хранит Telegram-токен и секрет вне репозитория")
+    Component(weatherKeyFile, "Конфигурация приложения", "Environment / secret template", "Хранит WEATHER_API_KEY вне репозитория")
   }
 }
 
 Rel(entry, httpApp, "Передаёт httpApp.fetch в @hono/node-server")
-Rel(entry, apiClient, "Вызов setWebhook после запуска сервера")
-Rel(httpApp, webhookRoutes, "Регистрирует по пути /telegram/webhook")
-Rel(webhookRoutes, echoUseCase, "execute({ chatId, text })")
-Rel(echoUseCase, apiClient, "sendMessage({ chatId, text })")
+Rel(entry, apiClient, "Регистрирует webhook")
+Rel(httpApp, webhookRoutes, "Регистрирует POST /telegram/webhook")
+Rel(webhookRoutes, tokenFile, "Проверяет X-Telegram-Bot-Api-Secret-Token")
+Rel(webhookRoutes, commandRouter, "Передает chatId и текст нового сообщения")
+Rel(commandRouter, startUseCase, "Маршрутизирует /start")
+Rel(commandRouter, convertUseCase, "Маршрутизирует /convert")
+Rel(commandRouter, weatherUseCase, "Маршрутизирует /weather")
+Rel(commandRouter, defaultUseCase, "Маршрутизирует остальные текстовые и нетекстовые обновления")
+Rel(startUseCase, apiClient, "sendMessage")
+Rel(convertUseCase, currencyClient, "Запрашивает курс и обрабатывает ответ 422")
+Rel(convertUseCase, apiClient, "sendMessage")
+Rel(weatherUseCase, weatherClient, "Запрашивает погоду и обрабатывает 400/401/ошибки")
+Rel(weatherUseCase, apiClient, "sendMessage")
+Rel(defaultUseCase, apiClient, "sendMessage")
 Rel(apiClient, telegram, "HTTPS-запросы к Bot API")
-Rel(apiClient, tokenFile, "Импортирует TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
-Rel(webhookRoutes, tokenFile, "Импортирует TELEGRAM_WEBHOOK_SECRET")
+Rel(currencyClient, frankfurter, "GET /v2/rate/{base}/{quote}", "HTTPS JSON")
+Rel(weatherClient, weatherapi, "GET /v1/current.json", "HTTPS JSON")
+Rel(apiClient, tokenFile, "Читает TELEGRAM_TOKEN и секрет")
+Rel(weatherClient, weatherKeyFile, "Читает WEATHER_API_KEY")
 
 @enduml

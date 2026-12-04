@@ -1,26 +1,39 @@
-@startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+@startuml Containers
+!RELATIVE_INCLUDE = 1
+!include C4-PlantUML/C4_Container.puml
 
-Person(user, "Telegram-пользователь", "Отправляет сообщения боту")
-System_Ext(telegram, "Telegram Bot API", "Принимает и отправляет Telegram-сообщения")
+Person(user, "Telegram-пользователь", "Отправляет команды и обычные сообщения")
+System_Ext(telegram, "Telegram Bot API", "Принимает updates и отправляет ответы")
 System_Ext(cloudflare, "Cloudflare Tunnel", "Публикует локальный сервер в интернете")
+System_Ext(frankfurter, "Frankfurter API", "Предоставляет курсы валют")
+System_Ext(weatherapi, "WeatherAPI.com", "Предоставляет текущую погоду")
 
-System_Boundary(bot, "07-hono-bot-with-layers") {
-  Container(entry, "index.mjs", "JavaScript ES Modules", "Запускает Hono-сервер и регистрирует webhook")
-  Container(http, "Hono HTTP-сервер", "Hono, Node.js", "Принимает HTTP-запросы и маршрутизирует их")
-  Container(presentation, "Presentation", "JavaScript", "Определяет приложения, руты и обработку webhook")
-  Container(application, "Application", "JavaScript", "Содержит сценарий отправки echo-сообщения")
-  Container(adapter, "Telegram API Adapter", "JavaScript", "Вызывает Telegram Bot API через Fetch")
+System_Boundary(bot, "Telegram Utility Bot") {
+  Container(entry, "index.mjs", "JavaScript ES Modules", "Запускает сервер и устанавливает webhook")
+  Container(http, "Hono HTTP-сервер", "Hono, Node.js", "Принимает webhook-запросы")
+  Container(presentation, "Presentation", "JavaScript, Hono", "Проверяет секрет, принимает Telegram update и маршрутизирует команды")
+  Container(application, "Application", "JavaScript", "Сценарии /start, /convert, /weather и ответа по умолчанию")
+  Container(telegramAdapter, "Telegram API Adapter", "JavaScript, Fetch", "Отправляет сообщения и получает данные Telegram")
+  Container(currencyAdapter, "Currency Adapter", "JavaScript, Fetch", "Запрашивает курс валют во Frankfurter API")
+  Container(weatherAdapter, "Weather Adapter", "JavaScript, Fetch", "Запрашивает погоду в WeatherAPI.com")
+  Container(secrets, "Конфигурация секретов", "JavaScript ES Module", "Хранит Telegram-токен и внешние API-ключи вне репозитория")
 }
 
-Rel(user, telegram, "Отправляет сообщение")
+Rel(user, telegram, "Отправляет сообщение или команду")
 Rel(telegram, cloudflare, "Передаёт update", "HTTPS POST")
 Rel(cloudflare, entry, "Проксирует webhook", "HTTP")
-Rel(entry, http, "Запускает HTTP-сервер")
-Rel(http, presentation, "Передает запрос по маршруту")
-Rel(presentation, application, "Передает данные Telegram-сообщения")
-Rel(application, adapter, "Запрашивает отправку сообщения")
-Rel(entry, adapter, "Регистрирует webhook")
-Rel(adapter, telegram, "sendMessage и setWebhook", "HTTPS JSON")
+Rel(entry, http, "Запускает Hono-сервер")
+Rel(http, presentation, "Передает POST-запрос")
+Rel(presentation, application, "Передает chatId и текст команды")
+Rel(application, telegramAdapter, "Запрашивает отправку ответа")
+Rel(application, currencyAdapter, "Запрашивает курс для /convert")
+Rel(application, weatherAdapter, "Запрашивает погоду для /weather")
+Rel(entry, telegramAdapter, "Устанавливает webhook")
+Rel(telegramAdapter, telegram, "sendMessage и setWebhook", "HTTPS JSON")
+Rel(currencyAdapter, frankfurter, "GET /v2/rate/{base}/{quote}", "HTTPS JSON")
+Rel(weatherAdapter, weatherapi, "GET /v1/current.json", "HTTPS JSON")
+Rel(entry, secrets, "Читает параметры запуска")
+Rel(telegramAdapter, secrets, "Читает TELEGRAM_TOKEN и secret")
+Rel(weatherAdapter, secrets, "Читает WEATHER_API_KEY")
 
 @enduml

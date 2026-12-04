@@ -1,14 +1,20 @@
-@startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+@startuml SystemContext
+!RELATIVE_INCLUDE = 1
+!include C4-PlantUML/C4_Context.puml
 
-Person(user, "Telegram-пользователь", "Отправляет сообщения боту")
-System(bot, "Telegram Echo Bot", "Принимает Telegram update и отвечает на сообщения")
-System_Ext(telegram, "Telegram Bot API", "Доставка сообщений и webhook-событий")
+Person(user, "Telegram-пользователь", "Отправляет команды и сообщения боту")
+System(bot, "Telegram Utility Bot", "Маршрутизирует команды /start, /convert и /weather и отвечает в Telegram")
+
+System_Ext(telegram, "Telegram Bot API", "Доставка updates и отправка сообщений")
 System_Ext(cloudflare, "Cloudflare Tunnel", "Публичный HTTPS-туннель к локальному серверу")
+System_Ext(frankfurter, "Frankfurter API", "Актуальные курсы валют")
+System_Ext(weatherapi, "WeatherAPI.com", "Текущая погода в городе")
 
-Rel(user, telegram, "Отправляет сообщение", "Telegram")
-Rel(telegram, cloudflare, "Передаёт update через webhook", "HTTPS POST")
+Rel(user, telegram, "Отправляет /start, /convert, /weather или обычное сообщение", "Telegram")
+Rel(telegram, cloudflare, "Передаёт webhook update", "HTTPS POST")
 Rel(cloudflare, bot, "Пробрасывает HTTP-запрос", "HTTP")
-Rel(bot, telegram, "Отправляет ответ и устанавливает webhook", "Telegram Bot API")
+Rel(bot, telegram, "Отправляет ответы пользователю", "Telegram Bot API")
+Rel(bot, frankfurter, "Запрашивает курс конвертации", "HTTPS JSON")
+Rel(bot, weatherapi, "Запрашивает данные о погоде", "HTTPS JSON")
 
 @enduml

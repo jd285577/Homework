@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "hono": "^4.13.22"
-  }
+    "hono": "^4.13.22",
+    "pnpm": "^12.25.1"
+  },
+  "packageManager": "pnpm@12.18.0"
 }
