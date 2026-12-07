@@ -1,0 +1,71 @@
+@startuml components-full
+!RELATIVE_INCLUDE = 1
+!include C4-PlantUML/C4_Component.puml
+
+System_Ext(telegram, "Telegram Bot API", "Внешний Telegram-сервис")
+System_Ext(frankfurter, "Frankfurter API", "Внешний сервис курсов")
+System_Ext(weatherapi, "WeatherAPI.com", "Внешний сервис погоды")
+
+System_Boundary(project, "Telegram Utility Bot") {
+  Container_Boundary(entryBoundary, "Точка входа") {
+    Component(entry, "index.mjs", "JavaScript ES Module", "Запускает @hono/node-server на PORT или 3002 и устанавливает webhook по WEBHOOK_URL")
+  }
+
+  Container_Boundary(presentationBoundary, "Presentation") {
+    Component(httpApp, "httpApp", "Hono", "Создаёт приложение и регистрирует POST /telegram/webhook")
+    Component(webhookRoutes, "telegramWebhookRoutes", "Hono Router", "Проверяет secret-token и обрабатывает Telegram update")
+    Component(commandParser, "parseTelegramCommand", "Function", "Нормализует команду: регистр и @botName; разбирает параметры /convert и /weather")
+    Component(startPresenter, "startBotPresenter", "Presenter", "Формирует приветствие по прикладному сценарию")
+    Component(convertPresenter, "convertCurrencyPresenter", "Presenter", "Формирует результаты конвертации и ошибки")
+    Component(weatherPresenter, "weatherPresenter", "Presenter", "Формирует погодные ответы и ошибки")
+    Component(helpPresenter, "requestHelpPresenter", "Presenter", "Формирует справку по доступным командам")
+  }
+
+  Container_Boundary(applicationBoundary, "Application") {
+    Component(startUseCase, "startBotUseCase", "Use Case", "Формирует /start ответ с first_name")
+    Component(convertUseCase, "convertCurrencyUseCase", "Use Case", "Валидирует параметры и выбирает результат конвертации")
+    Component(weatherUseCase, "checkWeatherUseCase", "Use Case", "Проверяет город и выбирает погодный результат")
+    Component(defaultUseCase, "requestHelpUseCase", "Use Case", "Обрабатывает неизвестную команду и обычный текст справкой")
+  }
+
+  Container_Boundary(adapterBoundary, "Adapters") {
+    Component(apiClient, "telegramApiBotClient", "Fetch-клиент", "Выполняет getUpdates, sendMessage и setWebhook")
+    Component(currencyClient, "frankfurterApiClient", "Fetch-клиент", "Получает и валидирует курс одной валюты относительно другой")
+    Component(weatherClient, "weatherApiClient", "Fetch-клиент", "Получает и валидирует WeatherAPI.com данные")
+  }
+
+  Container_Boundary(configBoundary, "Конфигурация") {
+    Component(tokenFile, "token.mjs", "JavaScript private module", "TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY")
+    Component(envFile, ".env", "dotenv", "PORT и WEBHOOK_URL")
+  }
+}
+
+Rel(entry, httpApp, "Передаёт httpApp.fetch в @hono/node-server")
+Rel(entry, apiClient, "Вызывает setWebhook при наличии WEBHOOK_URL")
+Rel(entry, envFile, "Читает PORT и WEBHOOK_URL через dotenv")
+Rel(httpApp, webhookRoutes, "Регистрирует маршрут /telegram/webhook")
+Rel(webhookRoutes, tokenFile, "Проверяет X-Telegram-Bot-Api-Secret-Token")
+Rel(webhookRoutes, commandParser, "Передаёт update.message.text")
+Rel(commandParser, startUseCase, "Маршрутизирует /start")
+Rel(commandParser, convertUseCase, "Маршрутизирует /convert")
+Rel(commandParser, weatherUseCase, "Маршрутизирует /weather")
+Rel(commandParser, defaultUseCase, "Маршрутизирует неизвестные команды и обычный текст")
+
+Rel(startUseCase, startPresenter, "Передаёт firstName")
+Rel(convertUseCase, convertPresenter, "Передаёт прикладной результат")
+Rel(weatherUseCase, weatherPresenter, "Передаёт погоду или тип ошибки")
+Rel(defaultUseCase, helpPresenter, "Запрашивает текст справки")
+Rel(startUseCase, apiClient, "sendMessage")
+Rel(convertUseCase, currencyClient, "getRate")
+Rel(convertUseCase, apiClient, "sendMessage")
+Rel(weatherUseCase, weatherClient, "getWeather")
+Rel(weatherUseCase, apiClient, "sendMessage")
+Rel(defaultUseCase, apiClient, "sendMessage")
+
+Rel(apiClient, telegram, "getUpdates, sendMessage и setWebhook", "HTTPS JSON")
+Rel(apiClient, tokenFile, "Читает TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
+Rel(currencyClient, frankfurter, "GET /v2/rate/{base}/{quote}", "HTTPS JSON")
+Rel(weatherClient, weatherapi, "GET /v1/current.json", "HTTPS JSON")
+Rel(weatherClient, tokenFile, "Читает WEATHER_API_KEY")
+
+@enduml

@@ -1,0 +1,40 @@
+@startuml components-check-weather
+!RELATIVE_INCLUDE = 1
+!include C4-PlantUML/C4_Component.puml
+
+System_Ext(telegram, "Telegram Bot API", "Внешний Telegram-сервис")
+System_Ext(weatherapi, "WeatherAPI.com", "Внешний сервис погоды")
+
+System_Boundary(project, "Telegram Utility Bot") {
+  Container_Boundary(presentationBoundary, "Presentation") {
+    Component(webhookRoutes, "telegramWebhookRoutes", "Hono Router", "Принимает update с командой /weather")
+    Component(commandParser, "parseTelegramCommand", "Function", "Объединяет параметры в название города")
+    Component(weatherPresenter, "weatherPresenter", "Presenter", "Формирует погодный success или error-ответ")
+  }
+
+  Container_Boundary(applicationBoundary, "Application") {
+    Component(weatherUseCase, "checkWeatherUseCase", "Use Case", "Проверяет город, получает погоду и выбирает результат")
+  }
+
+  Container_Boundary(adapterBoundary, "Adapters") {
+    Component(apiClient, "telegramApiBotClient", "Fetch-клиент", "Отправляет ответ методом sendMessage")
+    Component(weatherClient, "weatherApiClient", "Fetch-клиент", "Получает и валидирует данные WeatherAPI")
+  }
+
+  Container_Boundary(configBoundary, "Конфигурация") {
+    Component(tokenFile, "token.mjs", "JavaScript private module", "Telegram и WeatherAPI секреты")
+  }
+}
+
+Rel(webhookRoutes, commandParser, "Передаёт update.message.text")
+Rel(commandParser, weatherUseCase, "Передаёт chatId и city")
+Rel(weatherUseCase, weatherPresenter, "Вызывает weatherSuccess или weather error-метод")
+Rel(weatherUseCase, weatherClient, "getWeather(city)")
+Rel(weatherUseCase, apiClient, "sendMessage с текстом результата")
+Rel(webhookRoutes, tokenFile, "Проверяет webhook secret")
+Rel(apiClient, telegram, "POST /sendMessage", "HTTPS JSON")
+Rel(apiClient, tokenFile, "Читает TELEGRAM_TOKEN")
+Rel(weatherClient, weatherapi, "GET /v1/current.json", "HTTPS JSON")
+Rel(weatherClient, tokenFile, "Читает WEATHER_API_KEY")
+
+@enduml

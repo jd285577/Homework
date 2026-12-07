@@ -2,19 +2,20 @@
 !RELATIVE_INCLUDE = 1
 !include C4-PlantUML/C4_Context.puml
 
-Person(user, "Telegram-пользователь", "Отправляет команды и сообщения боту")
-System(bot, "Telegram Utility Bot", "Маршрутизирует команды /start, /convert и /weather и отвечает в Telegram")
+Person(user, "Telegram-пользователь", "Отправляет команды /start, /convert, /weather или обычный текст")
 
-System_Ext(telegram, "Telegram Bot API", "Доставка updates и отправка сообщений")
-System_Ext(cloudflare, "Cloudflare Tunnel", "Публичный HTTPS-туннель к локальному серверу")
-System_Ext(frankfurter, "Frankfurter API", "Актуальные курсы валют")
-System_Ext(weatherapi, "WeatherAPI.com", "Текущая погода в городе")
+System(bot, "Telegram Utility Bot", "Принимает Telegram webhook и предоставляет конвертацию валют, погоду и справку")
 
-Rel(user, telegram, "Отправляет /start, /convert, /weather или обычное сообщение", "Telegram")
-Rel(telegram, cloudflare, "Передаёт webhook update", "HTTPS POST")
-Rel(cloudflare, bot, "Пробрасывает HTTP-запрос", "HTTP")
-Rel(bot, telegram, "Отправляет ответы пользователю", "Telegram Bot API")
-Rel(bot, frankfurter, "Запрашивает курс конвертации", "HTTPS JSON")
-Rel(bot, weatherapi, "Запрашивает данные о погоде", "HTTPS JSON")
+System_Ext(telegram, "Telegram Bot API", "Доставка update и отправка ответов пользователям")
+System_Ext(frankfurter, "Frankfurter API", "Курсы валют и конверсионные ставки")
+System_Ext(weatherapi, "WeatherAPI.com", "Данные о текущей погоде")
+System_Ext(cloudflare, "Cloudflare Tunnel", "Публичная HTTPS-доставка webhook на локальный сервер")
+
+Rel(user, telegram, "Отправляет текстовое сообщение или команду", "Telegram")
+Rel(telegram, cloudflare, "POST update на зарегистрированный webhook URL", "HTTPS")
+Rel(cloudflare, bot, "Проксирует POST /telegram/webhook", "HTTP на localhost:3002")
+Rel(bot, telegram, "sendMessage; setWebhook при запуске", "HTTPS JSON")
+Rel(bot, frankfurter, "Запрашивает курс /v2/rate/{base}/{quote}", "HTTPS JSON")
+Rel(bot, weatherapi, "Запрашивает текущую погоду", "HTTPS JSON")
 
 @enduml

@@ -1,0 +1,35 @@
+@startuml components-request-help
+!RELATIVE_INCLUDE = 1
+!include C4-PlantUML/C4_Component.puml
+
+System_Ext(telegram, "Telegram Bot API", "Внешний Telegram-сервис")
+
+System_Boundary(project, "Telegram Utility Bot") {
+  Container_Boundary(presentationBoundary, "Presentation") {
+    Component(webhookRoutes, "telegramWebhookRoutes", "Hono Router", "Принимает неизвестную команду или обычный текст")
+    Component(commandParser, "parseTelegramCommand", "Function", "Возвращает command undefined для help-сценария")
+    Component(helpPresenter, "requestHelpPresenter", "Presenter", "Формирует текст доступных команд")
+  }
+
+  Container_Boundary(applicationBoundary, "Application") {
+    Component(defaultUseCase, "requestHelpUseCase", "Use Case", "Принимает chatId и запрашивает текст справки")
+  }
+
+  Container_Boundary(adapterBoundary, "Adapters") {
+    Component(apiClient, "telegramApiBotClient", "Fetch-клиент", "Отправляет ответ методом sendMessage")
+  }
+
+  Container_Boundary(configBoundary, "Конфигурация") {
+    Component(tokenFile, "token.mjs", "JavaScript private module", "TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
+  }
+}
+
+Rel(webhookRoutes, commandParser, "Передаёт update.message.text")
+Rel(commandParser, defaultUseCase, "Передаёт chatId при неизвестной команде")
+Rel(defaultUseCase, helpPresenter, "Вызывает helpRequested")
+Rel(defaultUseCase, apiClient, "sendMessage с текстом справки")
+Rel(webhookRoutes, tokenFile, "Проверяет webhook secret")
+Rel(apiClient, telegram, "POST /sendMessage", "HTTPS JSON")
+Rel(apiClient, tokenFile, "Читает TELEGRAM_TOKEN")
+
+@enduml
