@@ -21,6 +21,3 @@ build/
 .vscode/
 .DS_Store
 Thumbs.db
-
-# Secrets
-token.mjs

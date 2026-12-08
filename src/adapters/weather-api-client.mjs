@@ -1,13 +1,13 @@
-import { WEATHER_API_KEY } from "../../token.mjs";
+import { config } from "../config.mjs";
 
 export const weatherApiClient = {
   async getWeather(city) {
-    if (!WEATHER_API_KEY) {
+    if (!config.weatherApiKey) {
       return { type: "unavailable", status: 401 };
     }
 
     const url = new URL("https://api.weatherapi.com/v1/current.json");
-    url.searchParams.set("key", WEATHER_API_KEY);
+    url.searchParams.set("key", config.weatherApiKey);
     url.searchParams.set("q", city);
     url.searchParams.set("lang", "ru");
 

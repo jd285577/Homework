@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { TELEGRAM_WEBHOOK_SECRET } from "../../token.mjs";
+import { config } from "../config.mjs";
 import { startBotUseCase } from "../application/start-bot-use-case.mjs";
 import { convertCurrencyUseCase } from "../application/convert-currency-use-case.mjs";
 import { checkWeatherUseCase } from "../application/weather-use-case.mjs";
@@ -51,7 +51,7 @@ const parseTelegramCommand = (text) => {
 telegramWebhookRoutes.use("*", async (context, next) => {
   const secretToken = context.req.header("X-Telegram-Bot-Api-Secret-Token");
 
-  if (!TELEGRAM_WEBHOOK_SECRET || secretToken !== TELEGRAM_WEBHOOK_SECRET) {
+  if (!config.telegramWebhookSecret || secretToken !== config.telegramWebhookSecret) {
     return context.json({ message: "Неверный секрет" }, 403);
   }
 

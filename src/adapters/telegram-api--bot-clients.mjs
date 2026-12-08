@@ -1,7 +1,7 @@
-import { TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET } from "../../token.mjs";
+import { config } from "../config.mjs";
 
 export const telegramApiBotClient = {
-  baseUrl: TELEGRAM_TOKEN ? `https://api.telegram.org/bot${TELEGRAM_TOKEN}` : null,
+  baseUrl: config.telegramToken ? `https://api.telegram.org/bot${config.telegramToken}` : null,
 
   async getUpdates(offset) {
     if (!this.baseUrl) return [];
@@ -61,7 +61,7 @@ export const telegramApiBotClient = {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           url: `${webhookUrl.replace(/\/$/, "")}/telegram/webhook`,
-          secret_token: TELEGRAM_WEBHOOK_SECRET,
+          secret_token: config.telegramWebhookSecret,
         }),
       });
     } catch {
