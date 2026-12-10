@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: /02-weather-and-currency-bot
+    name: 02-weather-and-currency-bot
     runtime: node
     plan: free
-    buildCommand: npm install -g pnpm@12.18.0 && pnpm install --frozen-lockfile
+    buildCommand: npm install --global pnpm@12.18.0 && pnpm install --frozen-lockfile
     startCommand: pnpm run prod
     envVars:
       - key: TELEGRAM_TOKEN

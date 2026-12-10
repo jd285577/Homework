@@ -5,7 +5,7 @@
   "main": "index.mjs",
   "scripts": {
     "start": "node --watch --env-file-if-exists=../settings/.env.dev --env-file-if-exists=.env.local src/index.mjs",
-    "prod": "node --env-file-if-exists=.env src/index.mjs",
+    "prod": "node --env-file-if-exists=/etc/secrets/.env src/index.mjs",
     "tunnel": "cloudflared tunnel --url http://localhost:3002"
   },
   "dependencies": {
