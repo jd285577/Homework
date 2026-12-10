@@ -1,18 +1,17 @@
-@startuml Deployment
+@startuml DeploymentLocal
 !RELATIVE_INCLUDE = 1
 !include C4-PlantUML/C4_Deployment.puml
 
 Deployment_Node(local, "Локальный компьютер", "Windows") {
   Deployment_Node(node, "Node.js Runtime", "Node.js, ES Modules") {
-    Container(hono, "Hono-приложение", "@hono/node-server", "Запускает порт 3002 по умолчанию и обрабатывает Telegram webhook")
+    Container(hono, "Hono-приложение", "pnpm start, @hono/node-server", "Запускает сервер на PORT из локальной конфигурации и обрабатывает Telegram webhook")
   }
 
   Deployment_Node(tunnelClient, "Cloudflare CLI", "cloudflared") {
     Container(tunnel, "Quick Tunnel", "HTTPS tunnel", "Публикует публичный URL и пробрасывает запросы на localhost:3002")
   }
 
-  Container(env, "Конфигурация запуска", "Environment/.env", "PORT и WEBHOOK_URL")
-  Container(secrets, "Приватные секреты", "token.mjs", "TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET и WEATHER_API_KEY")
+  Container(localEnv, "Локальные переменные окружения", "../settings/.env.dev, .env.local", "TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY, WEBHOOK_URL и PORT")
 }
 
 Deployment_Node(cloudflareCloud, "Cloudflare Cloud", "External service") {
@@ -26,8 +25,7 @@ System_Ext(weatherapi, "WeatherAPI.com", "Облачный сервис пого
 Rel(telegram, publicEndpoint, "POST /telegram/webhook с update", "HTTPS")
 Rel(publicEndpoint, tunnel, "Маршрутизирует webhook-трафик", "HTTPS tunnel")
 Rel(tunnel, hono, "Проксирует запрос на локальный порт", "HTTP :3002")
-Rel(hono, env, "Читает PORT и WEBHOOK_URL")
-Rel(hono, secrets, "Читает Telegram и WeatherAPI секреты")
+Rel(hono, localEnv, "Читает переменные окружения process.env")
 Rel(hono, telegram, "Отправляет ответы и регистрирует webhook", "HTTPS JSON")
 Rel(hono, frankfurter, "Запрашивает курсы для /convert", "HTTPS JSON")
 Rel(hono, weatherapi, "Запрашивает погоду для /weather", "HTTPS JSON")

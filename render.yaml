@@ -5,6 +5,9 @@ services:
     plan: free
     buildCommand: npx --yes pnpm@12.18.0 install --frozen-lockfile
     startCommand: pnpm run prod
+    buildFilter:
+      ignoredPaths:
+        - docs/**
     envVars:
       - key: TELEGRAM_TOKEN
         sync: false

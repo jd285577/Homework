@@ -32,16 +32,15 @@ System_Boundary(project, "Telegram Utility Bot") {
   }
 
   Container_Boundary(configBoundary, "Конфигурация") {
-    Component(tokenFile, "token.mjs", "JavaScript private module", "Telegram и WeatherAPI секреты")
-    Component(envFile, ".env", "dotenv", "PORT и WEBHOOK_URL")
+    Component(envConfig, "config.mjs", "process.env", "TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY, WEBHOOK_URL и PORT")
   }
 }
 
 Rel(entry, httpApp, "Передаёт Hono-приложение серверу")
 Rel(entry, apiClient, "Регистрирует webhook")
-Rel(entry, envFile, "Читает параметры запуска")
+Rel(entry, envConfig, "Читает параметры запуска")
 Rel(httpApp, webhookRoutes, "Подключает webhook-маршрут")
-Rel(webhookRoutes, tokenFile, "Проверяет webhook secret")
+Rel(webhookRoutes, envConfig, "Проверяет webhook secret")
 Rel(webhookRoutes, commandParser, "Передаёт текст update")
 Rel(commandParser, useCases, "Передаёт прикладные параметры")
 Rel(useCases, presenters, "Передаёт прикладной результат")
@@ -50,10 +49,10 @@ Rel(useCases, currencyClient, "Запрашивает курс валют")
 Rel(useCases, weatherClient, "Запрашивает погоду")
 
 Rel(apiClient, telegram, "sendMessage и setWebhook", "HTTPS JSON")
-Rel(apiClient, tokenFile, "Читает Telegram credentials")
+Rel(apiClient, envConfig, "Читает Telegram credentials")
 Rel(currencyClient, frankfurter, "Запрос курса", "HTTPS JSON")
 Rel(weatherClient, weatherapi, "Запрос погоды", "HTTPS JSON")
-Rel(weatherClient, tokenFile, "Читает WEATHER_API_KEY")
+Rel(weatherClient, envConfig, "Читает WEATHER_API_KEY")
 
 note right of useCases
   Детали use cases вынесены в отдельные диаграммы:

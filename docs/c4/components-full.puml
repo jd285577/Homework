@@ -8,7 +8,7 @@ System_Ext(weatherapi, "WeatherAPI.com", "Внешний сервис погод
 
 System_Boundary(project, "Telegram Utility Bot") {
   Container_Boundary(entryBoundary, "Точка входа") {
-    Component(entry, "index.mjs", "JavaScript ES Module", "Запускает @hono/node-server на PORT или 3002 и устанавливает webhook по WEBHOOK_URL")
+    Component(entry, "index.mjs", "JavaScript ES Module", "Запускает @hono/node-server на process.env.PORT и устанавливает webhook по WEBHOOK_URL")
   }
 
   Container_Boundary(presentationBoundary, "Presentation") {
@@ -35,16 +35,15 @@ System_Boundary(project, "Telegram Utility Bot") {
   }
 
   Container_Boundary(configBoundary, "Конфигурация") {
-    Component(tokenFile, "token.mjs", "JavaScript private module", "TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY")
-    Component(envFile, ".env", "dotenv", "PORT и WEBHOOK_URL")
+    Component(envConfig, "config.mjs", "process.env", "TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY, WEBHOOK_URL и PORT")
   }
 }
 
 Rel(entry, httpApp, "Передаёт httpApp.fetch в @hono/node-server")
 Rel(entry, apiClient, "Вызывает setWebhook при наличии WEBHOOK_URL")
-Rel(entry, envFile, "Читает PORT и WEBHOOK_URL через dotenv")
+Rel(entry, envConfig, "Читает process.env.PORT и process.env.WEBHOOK_URL")
 Rel(httpApp, webhookRoutes, "Регистрирует маршрут /telegram/webhook")
-Rel(webhookRoutes, tokenFile, "Проверяет X-Telegram-Bot-Api-Secret-Token")
+Rel(webhookRoutes, envConfig, "Проверяет TELEGRAM_WEBHOOK_SECRET")
 Rel(webhookRoutes, commandParser, "Передаёт update.message.text")
 Rel(commandParser, startUseCase, "Маршрутизирует /start")
 Rel(commandParser, convertUseCase, "Маршрутизирует /convert")
@@ -63,9 +62,9 @@ Rel(weatherUseCase, apiClient, "sendMessage")
 Rel(defaultUseCase, apiClient, "sendMessage")
 
 Rel(apiClient, telegram, "getUpdates, sendMessage и setWebhook", "HTTPS JSON")
-Rel(apiClient, tokenFile, "Читает TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
+Rel(apiClient, envConfig, "Читает TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
 Rel(currencyClient, frankfurter, "GET /v2/rate/{base}/{quote}", "HTTPS JSON")
 Rel(weatherClient, weatherapi, "GET /v1/current.json", "HTTPS JSON")
-Rel(weatherClient, tokenFile, "Читает WEATHER_API_KEY")
+Rel(weatherClient, envConfig, "Читает WEATHER_API_KEY")
 
 @enduml

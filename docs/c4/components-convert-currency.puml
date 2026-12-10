@@ -22,7 +22,7 @@ System_Boundary(project, "Telegram Utility Bot") {
   }
 
   Container_Boundary(configBoundary, "Конфигурация") {
-    Component(tokenFile, "token.mjs", "JavaScript private module", "TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
+    Component(envConfig, "config.mjs", "process.env", "TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
   }
 }
 
@@ -31,9 +31,9 @@ Rel(commandParser, convertUseCase, "Передаёт chatId, amountText, base, q
 Rel(convertUseCase, convertPresenter, "Вызывает invalidRequest, unknownCurrency или converted")
 Rel(convertUseCase, currencyClient, "getRate для разных валют; base=quote обрабатывается локально")
 Rel(convertUseCase, apiClient, "sendMessage с текстом результата")
-Rel(webhookRoutes, tokenFile, "Проверяет webhook secret")
+Rel(webhookRoutes, envConfig, "Проверяет TELEGRAM_WEBHOOK_SECRET")
 Rel(apiClient, telegram, "POST /sendMessage", "HTTPS JSON")
-Rel(apiClient, tokenFile, "Читает TELEGRAM_TOKEN")
+Rel(apiClient, envConfig, "Читает TELEGRAM_TOKEN")
 Rel(currencyClient, frankfurter, "GET /v2/rate/{base}/{quote}", "HTTPS JSON")
 
 @enduml

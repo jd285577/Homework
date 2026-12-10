@@ -5,24 +5,24 @@
 Person(user, "Telegram-пользователь", "Отправляет команды и обычные сообщения")
 
 System_Ext(telegram, "Telegram Bot API", "Принимает updates и отправляет ответы")
-System_Ext(cloudflare, "Cloudflare Tunnel", "Публикует локальный сервер через HTTPS")
+System_Ext(render, "Render", "Хостинг production web service и переменные окружения")
 System_Ext(frankfurter, "Frankfurter API", "Предоставляет курсы валют")
 System_Ext(weatherapi, "WeatherAPI.com", "Предоставляет текущую погоду")
 
-System_Boundary(bot, "Telegram Utility Bot") {
-  Container(entry, "Точка входа", "src/index.mjs", "Читает PORT и WEBHOOK_URL, запускает Hono-сервер и регистрирует webhook")
+System_Boundary(bot, "Telegram Utility Bot — production") {
+  Container(entry, "Точка входа", "src/index.mjs", "Читает process.env, запускает Hono-сервер на Render и регистрирует webhook")
   Container(presentation, "Presentation", "Hono, JavaScript", "Принимает POST /telegram/webhook, проверяет секрет и маршрутизирует команды")
   Container(presenters, "Presenters", "JavaScript", "Формируют русские текстовые ответы для сценариев")
   Container(application, "Application", "JavaScript Use Cases", "Реализует /start, /convert, /weather и справку")
   Container(telegramAdapter, "Telegram API Adapter", "JavaScript, Fetch", "setWebhook, sendMessage и чтение Telegram responses")
   Container(currencyAdapter, "Frankfurter Adapter", "JavaScript, Fetch", "Получает и валидирует курсы валют")
   Container(weatherAdapter, "WeatherAPI Adapter", "JavaScript, Fetch", "Получает и валидирует данные о погоде")
-  Container(secrets, "Конфигурация секретов", "token.mjs; .env", "Telegram-токен, webhook-secret, WeatherAPI key, PORT и WEBHOOK_URL")
+  Container(envConfig, "Конфигурация окружения", "process.env / Render Environment", "TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY, WEBHOOK_URL и PORT")
 }
 
 Rel(user, telegram, "Отправляет /start, /convert, /weather или текст")
-Rel(telegram, cloudflare, "Передаёт webhook update", "HTTPS POST")
-Rel(cloudflare, presentation, "Проксирует POST /telegram/webhook", "HTTP")
+Rel(telegram, render, "Передаёт webhook update на публичный Render URL", "HTTPS POST")
+Rel(render, presentation, "Маршрутизирует POST /telegram/webhook", "HTTPS")
 Rel(entry, presentation, "Передаёт httpApp.fetch в @hono/node-server", "Hono")
 Rel(presentation, application, "Передаёт chatId и разобранные параметры use case")
 Rel(application, presenters, "Передаёт прикладные данные методу presenter", "Временное application → presentation")
@@ -33,9 +33,9 @@ Rel(entry, telegramAdapter, "Вызывает setWebhook, если задан WE
 Rel(telegramAdapter, telegram, "sendMessage и setWebhook", "HTTPS JSON")
 Rel(currencyAdapter, frankfurter, "GET /v2/rate/{base}/{quote}", "HTTPS JSON")
 Rel(weatherAdapter, weatherapi, "GET /v1/current.json", "HTTPS JSON")
-Rel(entry, secrets, "Читает PORT и WEBHOOK_URL")
-Rel(presentation, secrets, "Проверяет TELEGRAM_WEBHOOK_SECRET")
-Rel(telegramAdapter, secrets, "Читает TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
-Rel(weatherAdapter, secrets, "Читает WEATHER_API_KEY")
+Rel(entry, envConfig, "Читает PORT и WEBHOOK_URL")
+Rel(presentation, envConfig, "Проверяет TELEGRAM_WEBHOOK_SECRET")
+Rel(telegramAdapter, envConfig, "Читает TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
+Rel(weatherAdapter, envConfig, "Читает WEATHER_API_KEY")
 
 @enduml

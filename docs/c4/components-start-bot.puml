@@ -20,7 +20,7 @@ System_Boundary(project, "Telegram Utility Bot") {
   }
 
   Container_Boundary(configBoundary, "Конфигурация") {
-    Component(tokenFile, "token.mjs", "JavaScript private module", "TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
+    Component(envConfig, "config.mjs", "process.env", "TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
   }
 }
 
@@ -28,8 +28,8 @@ Rel(webhookRoutes, commandParser, "Передаёт update.message.text")
 Rel(commandParser, startUseCase, "Передаёт chatId и firstName")
 Rel(startUseCase, startPresenter, "Передаёт firstName методу started")
 Rel(startUseCase, apiClient, "sendMessage с текстом результата")
-Rel(webhookRoutes, tokenFile, "Проверяет webhook secret")
+Rel(webhookRoutes, envConfig, "Проверяет TELEGRAM_WEBHOOK_SECRET")
 Rel(apiClient, telegram, "POST /sendMessage", "HTTPS JSON")
-Rel(apiClient, tokenFile, "Читает TELEGRAM_TOKEN")
+Rel(apiClient, envConfig, "Читает TELEGRAM_TOKEN")
 
 @enduml

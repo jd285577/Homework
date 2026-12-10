@@ -22,7 +22,7 @@ System_Boundary(project, "Telegram Utility Bot") {
   }
 
   Container_Boundary(configBoundary, "Конфигурация") {
-    Component(tokenFile, "token.mjs", "JavaScript private module", "Telegram и WeatherAPI секреты")
+    Component(envConfig, "config.mjs", "process.env", "TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET и WEATHER_API_KEY")
   }
 }
 
@@ -31,10 +31,10 @@ Rel(commandParser, weatherUseCase, "Передаёт chatId и city")
 Rel(weatherUseCase, weatherPresenter, "Вызывает weatherSuccess или weather error-метод")
 Rel(weatherUseCase, weatherClient, "getWeather(city)")
 Rel(weatherUseCase, apiClient, "sendMessage с текстом результата")
-Rel(webhookRoutes, tokenFile, "Проверяет webhook secret")
+Rel(webhookRoutes, envConfig, "Проверяет TELEGRAM_WEBHOOK_SECRET")
 Rel(apiClient, telegram, "POST /sendMessage", "HTTPS JSON")
-Rel(apiClient, tokenFile, "Читает TELEGRAM_TOKEN")
+Rel(apiClient, envConfig, "Читает TELEGRAM_TOKEN")
 Rel(weatherClient, weatherapi, "GET /v1/current.json", "HTTPS JSON")
-Rel(weatherClient, tokenFile, "Читает WEATHER_API_KEY")
+Rel(weatherClient, envConfig, "Читает WEATHER_API_KEY")
 
 @enduml
