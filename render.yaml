@@ -9,6 +9,7 @@ services:
     buildFilter:
       ignoredPaths:
         - docs/**
+        - "*.md"
     envVars:
       - key: TELEGRAM_TOKEN
         sync: false
