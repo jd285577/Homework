@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# GitHub local skills and configuration
+.github/
+
 # Environment variables
 .env
 .env.*

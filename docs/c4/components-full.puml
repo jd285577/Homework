@@ -5,33 +5,41 @@
 System_Ext(telegram, "Telegram Bot API", "Внешний Telegram-сервис")
 System_Ext(frankfurter, "Frankfurter API", "Внешний сервис курсов")
 System_Ext(weatherapi, "WeatherAPI.com", "Внешний сервис погоды")
+System_Ext(jokeapi, "JokeAPI", "Внешний сервис шуток")
+System_Ext(dogceo, "Dog CEO API", "Внешний сервис фото собак")
 
 System_Boundary(project, "Telegram Utility Bot") {
   Container_Boundary(entryBoundary, "Точка входа") {
-    Component(entry, "index.mjs", "JavaScript ES Module", "Запускает @hono/node-server на process.env.PORT и устанавливает webhook по WEBHOOK_URL")
+    Component(entry, "index.mjs", "JavaScript ES Module", "Запускает @hono/node-server и регистрирует webhook")
   }
 
   Container_Boundary(presentationBoundary, "Presentation") {
     Component(httpApp, "httpApp", "Hono", "Создаёт приложение и регистрирует POST /telegram/webhook")
     Component(webhookRoutes, "telegramWebhookRoutes", "Hono Router", "Проверяет secret-token и обрабатывает Telegram update")
-    Component(commandParser, "parseTelegramCommand", "Function", "Нормализует команду: регистр и @botName; разбирает параметры /convert и /weather")
-    Component(startPresenter, "startBotPresenter", "Presenter", "Формирует приветствие по прикладному сценарию")
-    Component(convertPresenter, "convertCurrencyPresenter", "Presenter", "Формирует результаты конвертации и ошибки")
-    Component(weatherPresenter, "weatherPresenter", "Presenter", "Формирует погодные ответы и ошибки")
-    Component(helpPresenter, "requestHelpPresenter", "Presenter", "Формирует справку по доступным командам")
+    Component(commandParser, "parseTelegramCommand", "Function", "Нормализует команды и разбирает параметры use cases")
+    Component(startPresenter, "startBotPresenter", "Presenter", "Формирует приветствие")
+    Component(convertPresenter, "convertCurrencyPresenter", "Presenter", "Формирует ответы конвертации")
+    Component(weatherPresenter, "weatherPresenter", "Presenter", "Формирует погодные ответы")
+    Component(jokePresenter, "jokePresenter", "Presenter", "Формирует шутки и ошибки JokeAPI")
+    Component(dogPresenter, "dogPresenter", "Presenter", "Формирует ответ об ошибке фото")
+    Component(helpPresenter, "requestHelpPresenter", "Presenter", "Формирует справку")
   }
 
   Container_Boundary(applicationBoundary, "Application") {
-    Component(startUseCase, "startBotUseCase", "Use Case", "Формирует /start ответ с first_name")
-    Component(convertUseCase, "convertCurrencyUseCase", "Use Case", "Валидирует параметры и выбирает результат конвертации")
-    Component(weatherUseCase, "checkWeatherUseCase", "Use Case", "Проверяет город и выбирает погодный результат")
-    Component(defaultUseCase, "requestHelpUseCase", "Use Case", "Обрабатывает неизвестную команду и обычный текст справкой")
+    Component(startUseCase, "startBotUseCase", "Use Case", "Формирует /start ответ")
+    Component(convertUseCase, "convertCurrencyUseCase", "Use Case", "Конвертирует валюты")
+    Component(weatherUseCase, "checkWeatherUseCase", "Use Case", "Получает погоду")
+    Component(jokeUseCase, "getJokeUseCase", "Use Case", "Получает и выбирает шутку")
+    Component(dogUseCase, "getDogUseCase", "Use Case", "Получает случайное фото собаки")
+    Component(defaultUseCase, "requestHelpUseCase", "Use Case", "Обрабатывает неизвестный текст и команды")
   }
 
   Container_Boundary(adapterBoundary, "Adapters") {
-    Component(apiClient, "telegramApiBotClient", "Fetch-клиент", "Выполняет getUpdates, sendMessage и setWebhook")
-    Component(currencyClient, "frankfurterApiClient", "Fetch-клиент", "Получает и валидирует курс одной валюты относительно другой")
-    Component(weatherClient, "weatherApiClient", "Fetch-клиент", "Получает и валидирует WeatherAPI.com данные")
+    Component(apiClient, "telegramApiBotClient", "Outbound Adapter", "sendMessage, sendPhoto, setWebhook")
+    Component(currencyClient, "frankfurterApiClient", "Outbound Adapter", "Получает курсы валют")
+    Component(weatherClient, "weatherApiClient", "Outbound Adapter", "Получает данные погоды")
+    Component(jokeClient, "jokeApiClient", "Outbound Adapter", "Получает безопасные шутки")
+    Component(dogClient, "dogApiClient", "Outbound Adapter", "Получает случайное фото")
   }
 
   Container_Boundary(configBoundary, "Конфигурация") {
@@ -39,32 +47,43 @@ System_Boundary(project, "Telegram Utility Bot") {
   }
 }
 
-Rel(entry, httpApp, "Передаёт httpApp.fetch в @hono/node-server")
-Rel(entry, apiClient, "Вызывает setWebhook при наличии WEBHOOK_URL")
-Rel(entry, envConfig, "Читает process.env.PORT и process.env.WEBHOOK_URL")
-Rel(httpApp, webhookRoutes, "Регистрирует маршрут /telegram/webhook")
-Rel(webhookRoutes, envConfig, "Проверяет TELEGRAM_WEBHOOK_SECRET")
+Rel(entry, httpApp, "Передаёт httpApp.fetch в Node server")
+Rel(entry, apiClient, "Вызывает setWebhook")
+Rel(entry, envConfig, "Читает PORT и WEBHOOK_URL")
+Rel(httpApp, webhookRoutes, "Регистрирует маршрут")
+Rel(webhookRoutes, envConfig, "Проверяет secret")
 Rel(webhookRoutes, commandParser, "Передаёт update.message.text")
 Rel(commandParser, startUseCase, "Маршрутизирует /start")
 Rel(commandParser, convertUseCase, "Маршрутизирует /convert")
 Rel(commandParser, weatherUseCase, "Маршрутизирует /weather")
-Rel(commandParser, defaultUseCase, "Маршрутизирует неизвестные команды и обычный текст")
+Rel(commandParser, jokeUseCase, "Маршрутизирует /joke")
+Rel(commandParser, dogUseCase, "Маршрутизирует /dog")
+Rel(commandParser, defaultUseCase, "Маршрутизирует неизвестные команды")
 
-Rel(startUseCase, startPresenter, "Передаёт firstName")
+Rel(startUseCase, startPresenter, "Передаёт прикладные данные")
 Rel(convertUseCase, convertPresenter, "Передаёт прикладной результат")
-Rel(weatherUseCase, weatherPresenter, "Передаёт погоду или тип ошибки")
-Rel(defaultUseCase, helpPresenter, "Запрашивает текст справки")
+Rel(weatherUseCase, weatherPresenter, "Передаёт погодный результат")
+Rel(jokeUseCase, jokePresenter, "Передаёт шутку или ошибку")
+Rel(dogUseCase, dogPresenter, "Передаёт ошибку фото")
+Rel(defaultUseCase, helpPresenter, "Запрашивает справку")
+
 Rel(startUseCase, apiClient, "sendMessage")
 Rel(convertUseCase, currencyClient, "getRate")
 Rel(convertUseCase, apiClient, "sendMessage")
 Rel(weatherUseCase, weatherClient, "getWeather")
 Rel(weatherUseCase, apiClient, "sendMessage")
+Rel(jokeUseCase, jokeClient, "getJoke")
+Rel(jokeUseCase, apiClient, "sendMessage")
+Rel(dogUseCase, dogClient, "getRandomDogImage")
+Rel(dogUseCase, apiClient, "sendPhoto или sendMessage при ошибке")
 Rel(defaultUseCase, apiClient, "sendMessage")
 
-Rel(apiClient, telegram, "getUpdates, sendMessage и setWebhook", "HTTPS JSON")
-Rel(apiClient, envConfig, "Читает TELEGRAM_TOKEN и TELEGRAM_WEBHOOK_SECRET")
+Rel(apiClient, telegram, "sendMessage, sendPhoto, setWebhook", "HTTPS JSON")
+Rel(apiClient, envConfig, "Читает TELEGRAM_TOKEN")
 Rel(currencyClient, frankfurter, "GET /v2/rate/{base}/{quote}", "HTTPS JSON")
 Rel(weatherClient, weatherapi, "GET /v1/current.json", "HTTPS JSON")
 Rel(weatherClient, envConfig, "Читает WEATHER_API_KEY")
+Rel(jokeClient, jokeapi, "GET /joke/{category}?safe-mode", "HTTPS JSON")
+Rel(dogClient, dogceo, "GET /breeds/image/random", "HTTPS JSON")
 
 @enduml

@@ -5,6 +5,7 @@ services:
     plan: free
     buildCommand: npx --yes pnpm@12.18.0 install --frozen-lockfile
     startCommand: pnpm run prod
+    healthCheckPath: /health
     buildFilter:
       ignoredPaths:
         - docs/**

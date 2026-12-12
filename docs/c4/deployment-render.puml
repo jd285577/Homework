@@ -4,7 +4,7 @@
 
 Deployment_Node(renderCloud, "Render Cloud", "Cloud platform") {
   Deployment_Node(renderRuntime, "Render Web Service", "Linux, Node.js") {
-    Container(webService, "02-weather-and-currency-bot", "pnpm run prod, @hono/node-server", "Принимает Telegram webhook на публичном HTTPS URL")
+    Container(webService, "02-weather-and-currency-bot", "pnpm run prod, @hono/node-server", "Принимает Telegram webhook и выполняет все сценарии бота")
   }
 
   Container(renderEnv, "Render Environment Variables", "Environment configuration", "TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY, WEBHOOK_URL и PORT")
@@ -13,11 +13,15 @@ Deployment_Node(renderCloud, "Render Cloud", "Cloud platform") {
 System_Ext(telegram, "Telegram Bot API", "Облачный сервис Telegram")
 System_Ext(frankfurter, "Frankfurter API", "Облачный сервис курсов валют")
 System_Ext(weatherapi, "WeatherAPI.com", "Облачный сервис погоды")
+System_Ext(jokeapi, "JokeAPI", "Облачный сервис шуток")
+System_Ext(dogceo, "Dog CEO API", "Облачный сервис фото собак")
 
 Rel(telegram, webService, "POST /telegram/webhook с update", "HTTPS")
 Rel(renderEnv, webService, "Предоставляет process.env и секреты")
-Rel(webService, telegram, "sendMessage и setWebhook", "HTTPS JSON")
+Rel(webService, telegram, "sendMessage, sendPhoto и setWebhook", "HTTPS JSON")
 Rel(webService, frankfurter, "Запрашивает курсы для /convert", "HTTPS JSON")
 Rel(webService, weatherapi, "Запрашивает погоду для /weather", "HTTPS JSON")
+Rel(webService, jokeapi, "Запрашивает шутки для /joke", "HTTPS JSON")
+Rel(webService, dogceo, "Запрашивает фото для /dog", "HTTPS JSON")
 
 @enduml

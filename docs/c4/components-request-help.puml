@@ -8,7 +8,7 @@ System_Boundary(project, "Telegram Utility Bot") {
   Container_Boundary(presentationBoundary, "Presentation") {
     Component(webhookRoutes, "telegramWebhookRoutes", "Hono Router", "Принимает неизвестную команду или обычный текст")
     Component(commandParser, "parseTelegramCommand", "Function", "Возвращает command undefined для help-сценария")
-    Component(helpPresenter, "requestHelpPresenter", "Presenter", "Формирует текст доступных команд")
+    Component(helpPresenter, "requestHelpPresenter", "Presenter", "Формирует обязательную фразу и список доступных команд")
   }
 
   Container_Boundary(applicationBoundary, "Application") {
@@ -16,7 +16,7 @@ System_Boundary(project, "Telegram Utility Bot") {
   }
 
   Container_Boundary(adapterBoundary, "Adapters") {
-    Component(apiClient, "telegramApiBotClient", "Fetch-клиент", "Отправляет ответ методом sendMessage")
+    Component(apiClient, "telegramApiBotClient", "Outbound Adapter", "Отправляет ответ методом sendMessage")
   }
 
   Container_Boundary(configBoundary, "Конфигурация") {
@@ -25,9 +25,9 @@ System_Boundary(project, "Telegram Utility Bot") {
 }
 
 Rel(webhookRoutes, commandParser, "Передаёт update.message.text")
-Rel(commandParser, defaultUseCase, "Передаёт chatId при неизвестной команде")
+Rel(commandParser, defaultUseCase, "Передаёт chatId для неизвестной команды или обычного текста")
 Rel(defaultUseCase, helpPresenter, "Вызывает helpRequested")
-Rel(defaultUseCase, apiClient, "sendMessage с текстом справки")
+Rel(defaultUseCase, apiClient, "sendMessage со справкой о /convert, /weather, /joke и /dog")
 Rel(webhookRoutes, envConfig, "Проверяет TELEGRAM_WEBHOOK_SECRET")
 Rel(apiClient, telegram, "POST /sendMessage", "HTTPS JSON")
 Rel(apiClient, envConfig, "Читает TELEGRAM_TOKEN")

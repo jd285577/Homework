@@ -2,13 +2,15 @@
 !RELATIVE_INCLUDE = 1
 !include C4-PlantUML/C4_Context.puml
 
-Person(user, "Telegram-пользователь", "Отправляет команды /start, /convert, /weather или обычный текст")
+Person(user, "Telegram-пользователь", "Отправляет команды /start, /convert, /weather, /joke, /dog или обычный текст")
 
-System(bot, "Telegram Utility Bot", "Принимает Telegram webhook и предоставляет конвертацию валют, погоду и справку")
+System(bot, "Telegram Utility Bot", "Принимает Telegram webhook и предоставляет конвертацию валют, погоду, шутки, фото собак и справку")
 
-System_Ext(telegram, "Telegram Bot API", "Доставка update и отправка ответов пользователям")
+System_Ext(telegram, "Telegram Bot API", "Доставка update и отправка текстовых ответов и фото")
 System_Ext(frankfurter, "Frankfurter API", "Курсы валют и конверсионные ставки")
 System_Ext(weatherapi, "WeatherAPI.com", "Данные о текущей погоде")
+System_Ext(jokeapi, "JokeAPI", "Случайные безопасные шутки по категориям")
+System_Ext(dogceo, "Dog CEO API", "Адреса случайных фото собак")
 System_Ext(render, "Render", "Production-хостинг приложения и переменные окружения")
 System_Ext(cloudflare, "Cloudflare Tunnel", "Публичная HTTPS-доставка webhook на локальный сервер")
 
@@ -17,8 +19,10 @@ Rel(telegram, render, "POST update на production webhook URL", "HTTPS")
 Rel(render, bot, "Запускает и публикует production-приложение", "Render Web Service")
 Rel(telegram, cloudflare, "POST update в локальной среде", "HTTPS")
 Rel(cloudflare, bot, "Проксирует POST /telegram/webhook", "HTTP на localhost:3002")
-Rel(bot, telegram, "sendMessage; setWebhook при запуске", "HTTPS JSON")
+Rel(bot, telegram, "sendMessage, sendPhoto; setWebhook при запуске", "HTTPS JSON")
 Rel(bot, frankfurter, "Запрашивает курс /v2/rate/{base}/{quote}", "HTTPS JSON")
 Rel(bot, weatherapi, "Запрашивает текущую погоду", "HTTPS JSON")
+Rel(bot, jokeapi, "Запрашивает безопасную шутку", "HTTPS JSON")
+Rel(bot, dogceo, "Запрашивает случайное фото", "HTTPS JSON")
 
 @enduml

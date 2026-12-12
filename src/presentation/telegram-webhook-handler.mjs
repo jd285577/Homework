@@ -3,6 +3,8 @@ import { config } from "../config.mjs";
 import { startBotUseCase } from "../application/start-bot-use-case.mjs";
 import { convertCurrencyUseCase } from "../application/convert-currency-use-case.mjs";
 import { checkWeatherUseCase } from "../application/weather-use-case.mjs";
+import { getJokeUseCase } from "../application/joke-use-case.mjs";
+import { getDogUseCase } from "../application/dog-use-case.mjs";
 import { requestHelpUseCase } from "../application/request-help-use-case.mjs";
 
 export const telegramWebhookRoutes = new Hono();
@@ -39,6 +41,18 @@ const parseTelegramCommand = (text) => {
       command,
       city: parameters.join(" ").trim() || undefined,
     };
+  }
+
+  if (command === "joke") {
+    return {
+      command,
+      category: parameters[0],
+      parameterCount: parameters.length,
+    };
+  }
+
+  if (command === "dog") {
+    return { command };
   }
 
   if (command === "start") {
@@ -90,6 +104,18 @@ telegramWebhookRoutes.post("/", async (context) => {
             chatId,
             city: parsedCommand.city,
           });
+          break;
+
+        case "joke":
+          await getJokeUseCase.execute({
+            chatId,
+            category: parsedCommand.category,
+            parameterCount: parsedCommand.parameterCount,
+          });
+          break;
+
+        case "dog":
+          await getDogUseCase.execute({ chatId });
           break;
 
         default:

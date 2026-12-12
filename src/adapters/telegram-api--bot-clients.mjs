@@ -51,6 +51,34 @@ export const telegramApiBotClient = {
     return data;
   },
 
+  async sendPhoto({ chatId, photoUrl }) {
+    if (!this.baseUrl) return { ok: false, type: "invalid_config", description: "Telegram token is not configured" };
+
+    let response;
+    try {
+      response = await fetch(`${this.baseUrl}/sendPhoto`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, photo: photoUrl }),
+      });
+    } catch {
+      return { ok: false, type: "network_error", description: "Failed to reach Telegram API" };
+    }
+
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      return { ok: false, type: "invalid_response", description: "Telegram API returned invalid JSON" };
+    }
+
+    if (!response.ok || data.ok !== true) {
+      return { ok: false, type: "api_error", status: response.status, description: data.description || "Telegram API returned an error" };
+    }
+
+    return data;
+  },
+
   async setWebhook(webhookUrl) {
     if (!this.baseUrl) return { ok: false, type: "invalid_config", description: "Telegram token is not configured" };
 
@@ -62,6 +90,42 @@ export const telegramApiBotClient = {
         body: JSON.stringify({
           url: `${webhookUrl.replace(/\/$/, "")}/telegram/webhook`,
           secret_token: config.telegramWebhookSecret,
+        }),
+      });
+    } catch {
+      return { ok: false, type: "network_error", description: "Failed to reach Telegram API" };
+    }
+
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      return { ok: false, type: "invalid_response", description: "Telegram API returned invalid JSON" };
+    }
+
+    if (!response.ok || data.ok !== true) {
+      return { ok: false, type: "api_error", status: response.status, description: data.description || "Telegram API returned an error" };
+    }
+
+    return data;
+  },
+
+  async setMyCommands() {
+    if (!this.baseUrl) return { ok: false, type: "invalid_config", description: "Telegram token is not configured" };
+
+    let response;
+    try {
+      response = await fetch(`${this.baseUrl}/setMyCommands`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          commands: [
+            { command: "start", description: "Начать работу" },
+            { command: "convert", description: "Конвертировать валюту" },
+            { command: "weather", description: "Показать погоду" },
+            { command: "joke", description: "Рассказывать шутку" },
+            { command: "dog", description: "Показать фото собаки" },
+          ],
         }),
       });
     } catch {

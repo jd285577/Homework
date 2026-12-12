@@ -1,0 +1,27 @@
+@startuml UC_GetDog
+title Сценарий — получение фото собаки
+
+actor "Пользователь" as user
+participant "Система" as system
+
+== Запрос фото собаки ==
+
+user -> system : Отправляет /dog или /dog с лишними словами
+activate system
+
+alt Сервис фото и Telegram приняли запрос
+    system --> user : Случайное фото собаки без подписи
+else Сервис фото недоступен или вернул ошибку
+    system --> user : «⚠️ Сервис с фото собак сейчас недоступен, попробуй позже.»
+else Telegram не смог отправить картинку
+    system --> user : «⚠️ Не получилось отправить фото, попробуй ещё раз.»
+end
+
+deactivate system
+
+note right of system
+    Слова после /dog игнорируются.
+    Каждый запрос получает случайное фото.
+end note
+
+@enduml

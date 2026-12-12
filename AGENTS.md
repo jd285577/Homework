@@ -33,21 +33,6 @@
 
 Каждый presenter относится к одному use case и находится в `presentation/`.
 
-### Именование
-
-- Файл: `<scenario>Presenter.mjs`.
-- Экспорт: `<scenario>Presenter`.
-- Пример: `convertCurrencyPresenter`.
-
-Для текущего проекта допустимые presenters:
-
-- `startBotPresenter`;
-- `convertCurrencyPresenter`;
-- `weatherPresenter`;
-- `requestHelpPresenter`.
-
-Неиспользуемый общий универсальный форматтер не создаётся. Если для конкретного сценария нужен один объект presenter, он содержит методы по бизнес-результатам.
-
 ### Именование методов
 
 Методы presenter именуются по прикладному результату, а не по HTTP, Telegram или внешнему API:
@@ -62,6 +47,12 @@
 - `weatherCityNotFound`;
 - `weatherUnavailable`;
 - `weatherInvalidResponse`;
+- `jokeSuccess`;
+- `invalidJokeRequest`;
+- `jokeCategoryNotFound`;
+- `jokeUnavailable`;
+- `dogUnavailable`;
+- `photoSendFailed`;
 - `started`;
 - `helpRequested`.
 
@@ -113,6 +104,14 @@ Adapter:
 - application use case временно импортирует свой presenter из `presentation/`;
 - `chatId` временно является идентификатором получателя ответа;
 - presenter временно формирует текст результата непосредственно в application use case через его прикладные методы.
+
+Правило именования временных presenters:
+
+- Файл: `<scenario>Presenter.mjs`;
+- Экспорт: `<scenario>Presenter`;
+- Пример: `convertCurrencyPresenter`;
+- Допустимые presenters: `startBotPresenter`, `convertCurrencyPresenter`, `weatherPresenter`, `jokePresenter`, `dogPresenter`, `requestHelpPresenter`;
+- Не создаётся неиспользуемый общий универсальный форматтер.
 
 Позднее архитектура должна перейти к ports и dependency inversion:
 

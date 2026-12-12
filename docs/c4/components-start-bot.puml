@@ -8,15 +8,15 @@ System_Boundary(project, "Telegram Utility Bot") {
   Container_Boundary(presentationBoundary, "Presentation") {
     Component(webhookRoutes, "telegramWebhookRoutes", "Hono Router", "Принимает update с командой /start")
     Component(commandParser, "parseTelegramCommand", "Function", "Нормализует и распознаёт /start")
-    Component(startPresenter, "startBotPresenter", "Presenter", "Формирует приветствие с firstName")
+    Component(startPresenter, "startBotPresenter", "Presenter", "Формирует приветствие и примеры всех доступных команд")
   }
 
   Container_Boundary(applicationBoundary, "Application") {
-    Component(startUseCase, "startBotUseCase", "Use Case", "Принимает chatId и firstName; передает данные presenter")
+    Component(startUseCase, "startBotUseCase", "Use Case", "Принимает chatId и firstName; передаёт данные presenter")
   }
 
   Container_Boundary(adapterBoundary, "Adapters") {
-    Component(apiClient, "telegramApiBotClient", "Fetch-клиент", "Отправляет ответ методом sendMessage")
+    Component(apiClient, "telegramApiBotClient", "Outbound Adapter", "Отправляет ответ методом sendMessage")
   }
 
   Container_Boundary(configBoundary, "Конфигурация") {
@@ -27,7 +27,7 @@ System_Boundary(project, "Telegram Utility Bot") {
 Rel(webhookRoutes, commandParser, "Передаёт update.message.text")
 Rel(commandParser, startUseCase, "Передаёт chatId и firstName")
 Rel(startUseCase, startPresenter, "Передаёт firstName методу started")
-Rel(startUseCase, apiClient, "sendMessage с текстом результата")
+Rel(startUseCase, apiClient, "sendMessage с приветствием")
 Rel(webhookRoutes, envConfig, "Проверяет TELEGRAM_WEBHOOK_SECRET")
 Rel(apiClient, telegram, "POST /sendMessage", "HTTPS JSON")
 Rel(apiClient, envConfig, "Читает TELEGRAM_TOKEN")
